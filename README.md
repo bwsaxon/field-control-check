@@ -17,15 +17,16 @@ Use either option. Both are free.
 
 On a phone, open the link and choose **Add to Home Screen** (iPhone: Share menu; Android: browser menu > Install app). It then opens full-screen like a native app.
 
-## If NGS marks don't load
+## NGS data and the optional proxy
 
-The app calls `geodesy.noaa.gov` from the browser. If the status line reports a CORS error, deploy `ngs-proxy-worker.js`:
+NGS marks load from NGS's own datasheet feature service on ArcGIS Online, which NGS refreshes weekly and uses for its NGS Map. Browsers can read it directly, so no setup is needed. If it is ever down, the app falls back to the NGS Data Explorer API.
+
+The only thing that needs a proxy is the **Show datasheet text** button, because the NGS datasheet page doesn't allow other sites to read it. The **Official datasheet** link always works. To enable the in-app text, deploy `ngs-proxy-worker.js` or an equivalent route on your own server:
 
 1. Go to dash.cloudflare.com > Workers & Pages > Create > Hello World.
 2. Paste the file and deploy.
 3. In the app, open **Settings** and paste `https://<your-worker>.workers.dev/?url=`.
 
-The same proxy also lets the in-app datasheet text load.
 
 ## Data sources
 
@@ -33,7 +34,7 @@ The same proxy also lets the in-app datasheet text load.
 |---|---|---|
 | RTK base stations | RTKdata Base Station Geofences KMZ, 2026-09-18 (built into index.html) | Rebuild when RTKdata publishes a new file |
 | Cellular coverage | FCC Broadband Data Collection, June 30, 2026, H3 tiles from `5.222.73.49.sslip.io` (same host as the RTK site check page) | Live fetch; falls back to a ZIP-density estimate if the host is unreachable |
-| NGS marks | NGS Data Explorer API | Live |
+| NGS marks | NGS Datasheets Feature Service (ArcGIS Online), with the NGS Data Explorer API as backup | Weekly |
 | Geocoding | OpenStreetMap Nominatim, with a built-in ZIP and city fallback | Live |
 | Basemaps | OpenStreetMap, Esri imagery, USGS Topo | Live |
 

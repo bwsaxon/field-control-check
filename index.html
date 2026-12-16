@@ -44,9 +44,9 @@ header p{margin:2px 0 10px;color:#d9e2ff;font-size:13px}
 #q{flex:1 1 200px;min-height:46px;font-size:16px;padding:0 12px;border-radius:8px;border:0;background:#fff;color:#0b0f1c}
 #f button{min-height:46px;border:0;border-radius:8px;padding:0 14px;font-weight:600}
 #go{background:#0b0f1c;color:#fff}
-#gps{background:#fff;color:var(--co)}
+#gps{background:#fff;color:var(--co);display:inline-flex;align-items:center;gap:6px}
 #msg{font-size:13px;min-height:1.4em;margin-top:6px;color:#fff}
-.mtoggle{display:none}
+.grab{display:none}
 
 .tabs{display:flex;border-bottom:1px solid var(--line);background:var(--bg)}
 .tabs button{flex:1;border:0;background:none;padding:10px 6px;min-height:46px;font-weight:600;border-bottom:3px solid transparent;color:var(--mute)}
@@ -62,11 +62,11 @@ header p{margin:2px 0 10px;color:#d9e2ff;font-size:13px}
 <header>
  <h1>Field control check</h1>
  <p>RTK coverage, cellular for NTRIP, and NGS control at one site</p>
- <button class="mtoggle" id="mtoggle" aria-label="Collapse or expand panel">▾</button>
+ <div class="grab" id="grab" role="button" tabindex="0" aria-label="Drag or tap to resize the panel"><span></span></div>
  <form id="f" autocomplete="off">
   <input id="q" type="text" placeholder="Address, ZIP, City ST, coordinates, PID, or Maps link" aria-label="Site location" spellcheck="false">
   <button id="go" type="submit">Check</button>
-  <button id="gps" type="button">My location</button>
+  <button id="gps" type="button" aria-label="Use my location"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span class="gl">My location</span></button>
  </form>
  <div id="msg" role="status">Or tap anywhere on the map.</div>
 </header>
@@ -222,12 +222,22 @@ dialog input{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1
 @media (max-width:820px){
  .app{display:block}
  .mapwrap{position:absolute;inset:0}
- .side{position:absolute;left:0;right:0;bottom:0;height:56dvh;border-right:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #0003;padding-bottom:env(safe-area-inset-bottom)}
- header{border-radius:14px 14px 0 0;padding-top:12px}
- header p{display:none}
- .mtoggle{display:block;position:absolute;right:10px;top:8px;min-height:34px;min-width:44px;border:0;border-radius:8px;background:#ffffff26;color:#fff;font-weight:800}
- .side.min{height:auto}
- .side.min .tabs,.side.min .pane{display:none}
+ .side{position:absolute;left:0;right:0;bottom:0;height:62dvh;max-height:calc(100dvh - 48px);border-right:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #0004;padding-bottom:env(safe-area-inset-bottom);transition:height .2s ease}
+ .side.dragging{transition:none}
+ .side.full{height:calc(100dvh - 48px)}
+ .side.peek{height:auto}
+ .side.peek .tabs,.side.peek .pane{display:none}
+ header{border-radius:14px 14px 0 0;padding:0 12px 10px}
+ header h1,header p{display:none}
+ .grab{display:flex;justify-content:center;align-items:center;height:26px;margin:0 -12px 4px;touch-action:none;cursor:grab}
+ .grab span{width:44px;height:5px;border-radius:3px;background:#ffffffaa}
+ #f{flex-wrap:nowrap}
+ #q{flex:1 1 auto;min-height:44px}
+ #f button{min-height:44px;padding:0 12px}
+ #gps{padding:0 11px}
+ #gps .gl{display:none}
+ #msg{margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tabs button{min-height:42px;padding:6px}
  .legend{bottom:auto;top:10px;left:54px;max-width:200px}
  .legend:not([open]){padding:6px 10px}
  .mapbtns{bottom:auto;top:10px;right:10px}
@@ -238,7 +248,7 @@ dialog input{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1
 <dialog id="setDlg">
  <form method="dialog">
   <h2 style="margin:0 0 4px">Connection settings</h2>
-  <p class="note">NGS marks come straight from the NGS Data Explorer API (geodesy.noaa.gov). If your browser blocks that request (a CORS error), deploy the included <b>ngs-proxy-worker.js</b> and paste its URL here. The app falls back to it automatically.</p>
+  <p class="note">NGS marks load without any setup. A proxy is only needed for the <b>Show datasheet text</b> button: the NGS datasheet page blocks other websites from reading it. Deploy the included <b>ngs-proxy-worker.js</b> (or a route on your own server) and paste its URL here. The Official datasheet link works either way.</p>
   <label for="proxyIn" style="display:block;font-weight:600;margin-top:10px">Proxy URL (optional)</label>
   <input id="proxyIn" placeholder="https://ngs-proxy.yourname.workers.dev/?url=">
   <div class="acts"><button value="save" id="saveSet" style="background:var(--co);color:#fff;border-color:var(--co)">Save</button><button value="cancel">Cancel</button></div>
@@ -42555,7 +42565,7 @@ map.on('click',e=>{
 });
 let pin=null,radCircle=null,meMk=null;
 // on phones the panel covers the lower map, so fit the view into the part that shows
-const fitPad=()=>innerWidth<=820?{paddingTopLeft:[20,20],paddingBottomRight:[20,$('side').offsetHeight+16],maxZoom:15}:{padding:[20,20],maxZoom:15};
+const fitPad=()=>innerWidth<=820?{paddingTopLeft:[20,60],paddingBottomRight:[20,Math.min($('side').offsetHeight,innerHeight*.62)+16],maxZoom:15}:{padding:[20,20],maxZoom:15};
 
 /* ================= location input ================= */
 function parseInput(s){
@@ -42635,7 +42645,21 @@ function tab(which){
 }
 $('t-site').onclick=()=>tab('site');$('t-ctrl').onclick=()=>tab('ctrl');
 tab(store.get('tab','site'));
-$('mtoggle').onclick=()=>{const s=$('side');s.classList.toggle('min');$('mtoggle').textContent=s.classList.contains('min')?'▴':'▾';setTimeout(()=>map.invalidateSize(),200)};
+/* phone panel: drag the handle, or tap it to switch between half and full height */
+const side=$('side'),grab=$('grab');
+function setPanel(st){side.classList.remove('full','peek');side.style.height='';if(st!=='half')side.classList.add(st);store.set('panel',st)}
+const panelState=()=>side.classList.contains('full')?'full':side.classList.contains('peek')?'peek':'half';
+{let y0=0,h0=0,moved=false,down=false;
+ grab.addEventListener('pointerdown',e=>{down=true;moved=false;y0=e.clientY;h0=side.offsetHeight;side.classList.add('dragging');grab.setPointerCapture(e.pointerId)});
+ grab.addEventListener('pointermove',e=>{if(!down)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved){side.classList.remove('full','peek');side.style.height=Math.max(120,Math.min(innerHeight-48,h0-dy))+'px'}});
+ const end=()=>{if(!down)return;down=false;side.classList.remove('dragging');
+  if(!moved){setPanel(panelState()==='half'?'full':'half');return}
+  const h=side.offsetHeight,vh=innerHeight,opts={peek:150,half:vh*.62,full:vh-48};
+  setPanel(Object.entries(opts).sort((a,b)=>Math.abs(a[1]-h)-Math.abs(b[1]-h))[0][0])};
+ grab.addEventListener('pointerup',end);grab.addEventListener('pointercancel',end);
+ grab.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPanel(panelState()==='half'?'full':'half')}});
+}
+setPanel(store.get('panel','half')==='full'?'full':'half');
 
 /* ================= RTK verdict ================= */
 const level=d=>d<=15?{c:'var(--ok)',k:'Use RTK',t:'Within the 15 km recommended range.'}:d<=22.5?{c:'var(--warn)',k:'RTK usable, verify',t:'Between 15 and 22.5 km: still inside the 0.10 ft horizontal limit, but check into control and watch vertical.'}:d<=30?{c:'var(--bad)',k:'Marginal',t:'Beyond the 0.10 ft limit. Expect slower fixes and weaker vertical; consider a local base or static.'}:{c:'var(--bad)',k:'Not recommended',t:'Too far from any RTKdata base for survey-grade RTK. Plan a local base, static GNSS, or a new base request.'};
@@ -42670,11 +42694,12 @@ function runSite(la,lo,how,approx){
  <div class="carr"><a href="https://rtkdata.com/coverage/" target="_blank" rel="noopener">RTKdata coverage map<span>Open ↗</span></a><a href="https://docs.rtkdata.com/get-started/quick-start" target="_blank" rel="noopener">RTKdata NTRIP quick start<span>Open ↗</span></a></div>
 </div>
 <p style="margin:0"><button class="sbtn" id="cp">Copy coordinates</button> <span class="note" id="cpm"></span></p>
-<p class="note">Sources: RTKdata Base Station Geofences KMZ (2026-09-18, 4,010 stations); FCC Broadband Data Collection (June 30, 2026); NGS Data Explorer API (live). Estimates, not guarantees: check into known control on every job.</p>`;
+<p class="note">Sources: RTKdata Base Station Geofences KMZ (2026-09-18, 4,010 stations); FCC Broadband Data Collection (June 30, 2026); NGS datasheets (weekly). Estimates, not guarantees: check into known control on every job.</p>`;
  $('cp').onclick=async()=>{const t=la.toFixed(6)+', '+lo.toFixed(6);try{await navigator.clipboard.writeText(t);$('cpm').textContent='Copied: '+t}catch{$('cpm').textContent=t}};
  if(pin)pin.remove();hexes.clearLayers();
  pin=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:1000}).addTo(map);
  msg('Checked: '+how);
+ if(innerWidth<=820&&panelState()==='peek')setPanel('half');
  const my=++seq;
  cell(la,lo,my);
  radial(la,lo,how,my,near[0]);
@@ -42756,6 +42781,42 @@ ${res.map(x=>`<tr><td>${esc(x.n)}</td><td>${cellTxt(x)}</td><td class="n">${x.un
 
 /* ================= NGS marks ================= */
 const API='https://geodesy.noaa.gov/api/nde/';
+// NGS's own ArcGIS Online copy of all datasheets (refreshed weekly, used by NGS Map). Browsers may read it directly.
+const FS='https://services2.arcgis.com/C8EMgrsFcRFL6LrL/ArcGIS/rest/services/NGS_Datasheets_Feature_Service/FeatureServer/1/query';
+const FMAP={pid:'PID',name:'NAME',latDms:'LATITUDE',lonDms:'LONGITUDE',ellipHeight:'ELLIP_HT',epoch:'POS_EPOCH',posSource:'POS_SRCE',posOrder:'POS_ORDER',
+ orthoHt:'ORTHO_HT',vertDatum:'VERT_DATUM',vertEpoch:'VERT_EPOCH',vertSource:'VERT_SRCE',vertOrder:'VERT_ORDER',vertClass:'VERT_CLASS',geoidHt:'GEOID_HT',geoidModel:'GEOID_MOD',
+ dynamicHt:'DYNAMIC_HT',modeledGravity:'MODEL_GRAV',netAccHz:'N_ACC_HZ',netAccEh:'N_ACC_EH',x:'ECEF_X',y:'ECEF_Y',z:'ECEF_Z',spcZone:'SPC_ZONE',spcNorthing:'SPC_NORTH',
+ spcEasting:'SPC_EAST',spcConvergence:'SPC_CONV',spcCombinedFactor:'SPC_CSF',utmZone:'UTM_ZONE',utmNorthing:'UTM_NORTH',utmEasting:'UTM_EAST',utmConvergence:'UTM_CONV',
+ utmCombinedFactor:'UTM_CSF',stability:'STABILITY',lastRecovered:'LAST_RECV',condition:'LAST_COND',lastRecoveredBy:'LAST_RECBY',satUse:'SAT_USE',monumentType:'MARKER',
+ setting:'SETTING',stamping:'STAMPING',htMod:'HT_MOD',corsId:'CORS_ID',pacsSacs:'PACS_SACS',quad:'QUAD'};
+let ngsCap=false, ngsSrc='';
+function fromFS(f){
+ const a=f.attributes||{},g=f.geometry||{},m={};
+ for(const k in FMAP)m[k]=a[FMAP[k]];
+ m.lat=blank(a.DEC_LAT)?g.y:String(a.DEC_LAT).trim();m.lon=blank(a.DEC_LON)?g.x:String(a.DEC_LON).trim();
+ m.posDatum=[val(a.POS_DATUM),val(a.DATUM_TAG)].filter(Boolean).join(' ');
+ m.stCounty=[val(a.STATE),val(a.COUNTY)].filter(Boolean).join(', ');
+ m.dataDate=a.DATA_DATE;return m;
+}
+async function fsQuery(params){
+ const q=new URLSearchParams(Object.assign({where:'1=1',outFields:'*',returnGeometry:'true',outSR:'4326',f:'json',resultRecordCount:'2000'},params));
+ const r=await fetch(FS+'?'+q);if(!r.ok)throw new Error('HTTP '+r.status);
+ const j=await r.json();if(j.error)throw new Error(j.error.message||'service error');
+ return{rows:(j.features||[]).map(fromFS),cap:!!j.exceededTransferLimit};
+}
+async function ndeQuery(path){const rows=await getJSON(API+path);return{rows:Array.isArray(rows)?rows:[],cap:Array.isArray(rows)&&rows.length>=500}}
+// kind: radial {lat,lon,mi} | bounds {s,w,n,e} | pid {pid}
+async function ngs(kind,a){
+ const fs=kind==='radial'?{geometry:`${a.lon},${a.lat}`,geometryType:'esriGeometryPoint',inSR:'4326',distance:String(a.mi),units:'esriSRUnit_StatuteMile',spatialRel:'esriSpatialRelIntersects'}
+  :kind==='bounds'?{geometry:`${a.w},${a.s},${a.e},${a.n}`,geometryType:'esriGeometryEnvelope',inSR:'4326',spatialRel:'esriSpatialRelIntersects'}
+  :{where:`PID='${a.pid}'`};
+ try{const r=await fsQuery(fs);ngsSrc='NGS datasheets service (weekly)';return r}
+ catch(e1){
+  const nde=kind==='radial'?`radial?lat=${a.lat.toFixed(7)}&lon=${a.lon.toFixed(7)}&radius=${a.mi}`:kind==='bounds'?`bounds?minlat=${a.s}&maxlat=${a.n}&minlon=${a.w}&maxlon=${a.e}`:`pid?pid=${a.pid}`;
+  try{const r=await ndeQuery(nde);ngsSrc='NGS Data Explorer API';return r}
+  catch(e2){const e=new Error('NGS data could not load: no connection, or both NGS services are down.');e.cors=e2.cors;throw e}
+ }
+}
 const DS_URL=pid=>`https://www.ngs.noaa.gov/cgi-bin/ds_mark.prl?PidBox=${encodeURIComponent(pid)}`;
 let proxy=store.get('proxy','');
 const HEX={1:'#6d28d9',2:'#0891b2',3:'#ca8a04',4:'#8b949e'};
@@ -42800,7 +42861,7 @@ function prep(arr){
 function cstat(t,k=''){$('cstat').textContent=t;$('cstat').className='cstat '+k}
 function ngsFail(e,my){
  if(my!==undefined&&my!==seq)return;
- const t=e&&e.cors?'Could not reach the NGS API from this browser (likely CORS). Open Settings and add a proxy URL.':'NGS request failed: '+(e&&e.message||e);
+ const t=(e&&e.message||String(e))+' Try again in a minute.';
  cstat(t,'err');const b=$('bestCtl');if(b)b.innerHTML=`<h2>Control to check into</h2><p class="note" style="margin:0">${esc(t)}</p>`;
 }
 const radius=$('radius');radius.value=store.get('radius',3);
@@ -42816,7 +42877,7 @@ async function radial(la,lo,label,my,nb){
  const b=radCircle.getBounds();if(nb&&nb[0]<=25)b.extend([nb[1],nb[2]]);
  map.fitBounds(b,fitPad());showRings();
  cstat(`Loading NGS marks within ${r} mi…`);
- try{const data=await getJSON(`${API}radial?lat=${la.toFixed(7)}&lon=${lo.toFixed(7)}&radius=${r}`);if(my!==seq)return;load(prep(data))}
+ try{const res=await ngs('radial',{lat:la,lon:lo,mi:r});if(my!==seq)return;ngsCap=res.cap;load(prep(res.rows))}
  catch(e){ngsFail(e,my)}
 }
 async function inView(){
@@ -42825,16 +42886,16 @@ async function inView(){
  ctrCenter={kind:'bounds',lat:site?site.lat:c.lat,lon:site?site.lon:c.lng,label:site?site.label:'map center'};
  if(radCircle){radCircle.remove();radCircle=null}
  tab('ctrl');cstat('Loading NGS marks in the visible map…');const my=seq;
- try{const data=await getJSON(`${API}bounds?minlat=${b.getSouth().toFixed(6)}&maxlat=${b.getNorth().toFixed(6)}&minlon=${b.getWest().toFixed(6)}&maxlon=${b.getEast().toFixed(6)}`);if(my!==seq)return;load(prep(data))}
+ try{const res=await ngs('bounds',{s:+b.getSouth().toFixed(6),w:+b.getWest().toFixed(6),n:+b.getNorth().toFixed(6),e:+b.getEast().toFixed(6)});if(my!==seq)return;ngsCap=res.cap;load(prep(res.rows))}
  catch(e){ngsFail(e)}
 }
 async function byPid(pid){
  try{
-  const data=prep(await getJSON(`${API}pid?pid=${encodeURIComponent(pid)}`));
+  const data=prep((await ngs('pid',{pid})).rows);
   if(!data.length){msg('No mark found with PID '+pid);return}
   const m=data[0];runSite(m._lat,m._lon,'PID '+pid+' · '+val(m.name));
   const wait=setInterval(()=>{const x=marks.find(k=>k.pid===m.pid);if(x){clearInterval(wait);openSheet(x)}},300);setTimeout(()=>clearInterval(wait),15000);
- }catch(e){msg(e.cors?'Could not reach NGS (likely CORS). Add a proxy in Settings.':'PID lookup failed: '+e.message)}
+ }catch(e){msg('PID lookup failed: '+e.message)}
 }
 function load(arr){
  marks=arr;
@@ -42891,8 +42952,8 @@ function render(){
    .on('click',e=>{L.DomEvent.stop(e);openSheet(m)}).addTo(markLayer);
  }
  if(ctrCenter){
-  const lim=marks.length>=500;
-  cstat(`${marks.length} marks ${ctrCenter.kind==='radial'?`within ${radius.value} mi`:'in map view'}${shown.length!==marks.length?` · ${shown.length} match filters`:''}${lim?' · NGS caps results at 500: shrink the radius':''}`,lim?'warn':'');
+  const lim=ngsCap;
+  cstat(`${marks.length} marks ${ctrCenter.kind==='radial'?`within ${radius.value} mi`:'in map view'}${shown.length!==marks.length?` · ${shown.length} match filters`:''}${lim?' · result limit reached: shrink the radius to see every mark':''}${ngsSrc?' · from '+ngsSrc:''}`,lim?'warn':'');
  }
  $('list').innerHTML=shown.length?shown.slice(0,500).map(m=>{const t=rtkTag(m._bk);return`<button class="item${m.pid===selPid?' sel':''}" data-pid="${esc(m.pid)}"><span class="mdot" style="background:${BAD(m._c)?'#fff':HEX[cls(m)]};${BAD(m._c)?'border-color:#c0182b':''}"></span><span><b>${esc(m.name)}</b><small>${esc(m.pid)} · ${esc(typeLabel(m.monumentType)||'Unknown type')}</small><small>H${m._h} · V${m._v} · ${esc(m._c)}${m._y?' · rec. '+m._y:''}</small><small><span class="dot" style="background:${t.c};width:8px;height:8px"></span>RTK ${f3(ft(Hmm(m._bk)))} ft H · ${m._bk.toFixed(1)} km to base</small></span><span class="d">${m._d!=null?fmtMi(m._d)+'<br>'+card8(m._b):''}</span></button>`}).join(''):`<p class="note">${marks.length?'No marks match the filters.':'No marks loaded yet.'}</p>`;
 }
@@ -42960,10 +43021,10 @@ function openSheet(m){
  <h3>Monument</h3><dl>
   ${row('Type',typeLabel(m.monumentType))}${row('Setting',typeLabel(m.setting))}${row('Stamping',m.stamping)}
   ${row('Stability',STAB[m._s]||m.stability)}${row('Sky view (GNSS)',m.satUse)}${row('Height Mod.',m.htMod)}${row('PACS/SACS',m.pacsSacs)}${row('CORS ID',m.corsId)}
-  ${row('Condition',m.condition)}${row('Last recovered',fmtDate(m.lastRecovered))}${row('Recovered by',m.lastRecoveredBy)}
+  ${row('Condition',m.condition)}${row('Last recovered',fmtDate(m.lastRecovered))}${row('Recovered by',m.lastRecoveredBy)}${row('NGS data date',fmtDate(m.dataDate))}
  </dl>
  <div id="dsBox"></div>
- <p class="note" style="margin-top:16px">Summary values come from the NGS Data Explorer API. Always verify against the official datasheet before use.</p>
+ <p class="note" style="margin-top:16px">Summary values come from NGS's published datasheet data. Always verify against the official datasheet before use.</p>
  </div>`;
  sheet.classList.add('open');
  $('closeS').onclick=closeSheet;
