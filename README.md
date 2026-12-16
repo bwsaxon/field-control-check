@@ -1,0 +1,51 @@
+# Field Control Check
+
+One location search answers three questions for a job site:
+
+1. **Can RTKdata corrections reach it?** Shows the nearest of 4,010 base stations, the expected H/V precision (R12i spec, 8/15 mm + 1 ppm), and whether a backup base is in range.
+2. **Will a phone hold NTRIP there?** Shows FCC-reported AT&T, T-Mobile and Verizon coverage within 1.5 km.
+3. **Which NGS control is nearby?** Loads marks live from NGS, with quality classes, filters, datasheets, and the expected RTK precision at each mark.
+
+You can search by phone GPS, an address, a ZIP, "City, ST", decimal or DMS coordinates, NGS compact DMS (`N433654.0 W1161208.0`), a PID (`OH1124`), a Google Maps link, or by tapping the map or an office pin. Add `?q=...` to the URL to open a site directly, for example `.../?q=OH1124`.
+
+## Put it online (needs HTTPS for phone GPS)
+
+Use either option. Both are free.
+
+- **Netlify Drop:** open https://app.netlify.com/drop and drag this whole folder onto the page. You get an https link right away.
+- **GitHub Pages:** push this folder to a repository, then go to Settings > Pages > Deploy from branch.
+
+On a phone, open the link and choose **Add to Home Screen** (iPhone: Share menu; Android: browser menu > Install app). It then opens full-screen like a native app.
+
+## If NGS marks don't load
+
+The app calls `geodesy.noaa.gov` from the browser. If the status line reports a CORS error, deploy `ngs-proxy-worker.js`:
+
+1. Go to dash.cloudflare.com > Workers & Pages > Create > Hello World.
+2. Paste the file and deploy.
+3. In the app, open **Settings** and paste `https://<your-worker>.workers.dev/?url=`.
+
+The same proxy also lets the in-app datasheet text load.
+
+## Data sources
+
+| Data | Source | Updates |
+|---|---|---|
+| RTK base stations | RTKdata Base Station Geofences KMZ, 2026-09-18 (built into index.html) | Rebuild when RTKdata publishes a new file |
+| Cellular coverage | FCC Broadband Data Collection, June 30, 2026, H3 tiles from `5.222.73.49.sslip.io` (same host as the RTK site check page) | Live fetch; falls back to a ZIP-density estimate if the host is unreachable |
+| NGS marks | NGS Data Explorer API | Live |
+| Geocoding | OpenStreetMap Nominatim, with a built-in ZIP and city fallback | Live |
+| Basemaps | OpenStreetMap, Esri imagery, USGS Topo | Live |
+
+## NGS quality classes
+
+| Class | Horizontal | Vertical |
+|---|---|---|
+| 1 | Adjusted, with ellipsoid height, network accuracy, or order A/B (GNSS geodetic) | Adjusted NAVD 88, 1st-order leveling |
+| 2 | Adjusted, classical (1st–3rd order) | Adjusted or posted, 2nd/3rd order |
+| 3 | Hand-held GPS or scaled from a map | GPS-derived, VERTCON, computed |
+| 4 | No published horizontal position | No published orthometric height |
+
+"Best of both" colors each mark by whichever of its H or V class is better. Marks recorded as not found or destroyed are hidden by default; turn them on under Condition.
+
+All values are planning estimates. Check into known control on every job.
