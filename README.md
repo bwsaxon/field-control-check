@@ -38,6 +38,17 @@ The only thing that needs a proxy is the **Show datasheet text** button, because
 | Geocoding | OpenStreetMap Nominatim, with a built-in ZIP and city fallback | Live |
 | Basemaps | OpenStreetMap, Esri imagery, USGS Topo | Live |
 
+## Staking out NGS marks in Trimble Access
+
+Open a mark, then use the **Stake out in Trimble Access** panel:
+
+- Choose **US survey ft**, **Intl ft** or **Meters**. NGS publishes State Plane and NAVD 88 values in meters; the app converts them (sft = m × 3937/1200, ift = m ÷ 0.3048). Your choice is remembered.
+- Tap **Copy** beside Point name, Northing, Easting, Elevation or Code and paste each into Key in › Points.
+- **Copy whole point** gives one line, `P,N,E,Elev,Code`, ready to paste into a .csv.
+- On the NGS control tab, **Trimble P,N,E,Elev,Code file** downloads every filtered mark that has State Plane values as a CSV with no header row. Import it into the job as comma-delimited P,N,E,Elev,Code.
+
+Check the panel's line for the zone and NAD 83 adjustment. Many marks are published on older adjustments such as (1986) or (1992), and hand-held positions are good only to several meters. The panel warns about both.
+
 ## NGS quality classes
 
 | Class | Horizontal | Vertical |
@@ -47,6 +58,10 @@ The only thing that needs a proxy is the **Show datasheet text** button, because
 | 3 | Hand-held GPS or scaled from a map | GPS-derived, VERTCON, computed |
 | 4 | No published horizontal position | No published orthometric height |
 
-"Best of both" colors each mark by whichever of its H or V class is better. Marks recorded as not found or destroyed are hidden by default; turn them on under Condition.
+"Best of both" colors each mark by whichever of its H or V class is better. Coloring and filtering are separate: the filters below always apply to both horizontal and vertical.
+
+**Presets** (one tap, above the list): All marks · Geodetic H1 · Leveled benchmarks (V1–V2) · Primary control (H1 or V1) · GNSS check-in (H1, open sky, stability A/B, good condition) · Stakeout-ready (H1, NAD 83(2011), good condition).
+
+**Detailed filters** (Classify & filter): horizontal class, vertical class, horizontal position source, horizontal order, NAD 83 adjustment, vertical order and class, maximum horizontal network accuracy (cm), NAD 83(2011) only, plus mark type, condition, stability, sky view, heights and recovery year. Turning a value off is remembered, and values first seen in a new area show by default. Marks recorded as not found or destroyed are hidden by default; turn them on under Condition.
 
 All values are planning estimates. Check into known control on every job.

@@ -133,6 +133,12 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
 .chip input{margin:0;width:16px;height:16px}
 .mdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #0b0f1c88;flex:none}
 .fbody input[type=number]{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:110px}
+.presets{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.presets button{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:13px}
+.presets button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.factive{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:0}
+.factive button{min-height:32px;border:0;background:none;color:light-dark(var(--co),#8fa8ff);font-weight:700;padding:0 4px}
+.chips .none{font-size:13px;color:var(--mute)}
 .item{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;align-items:start}
 .item:hover,.item.sel{background:var(--zone)}
 .item .mdot{margin-top:4px}
@@ -144,6 +150,8 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
  <div class="ctrlbar">
   <div class="rad"><label for="radius">Search radius</label><input type="range" id="radius" min="0.25" max="15" step="0.25" value="3"><output id="radOut" class="mono">3 mi</output></div>
   <div class="cstat" id="cstat">Pick a site to load NGS marks.</div>
+  <div class="presets" id="presets" role="group" aria-label="Quality presets"></div>
+  <div class="factive" id="factive"></div>
   <details class="flt" id="flt">
    <summary>Classify &amp; filter <span id="fcount" class="mono" style="float:right;color:var(--mute)"></span></summary>
    <div class="fbody">
@@ -153,12 +161,22 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
      <button role="tab" data-c="V" aria-selected="false">Vertical</button>
      <button role="tab" data-c="B" aria-selected="false">Best of both</button>
     </div>
-    <h3 id="clsTitle">Horizontal class</h3><div class="chips" id="clsChips"></div>
+    <h3>Horizontal class</h3><div class="chips" id="hChips"></div>
+    <h3>Vertical class</h3><div class="chips" id="vChips"></div>
+    <h3>Horizontal position source</h3><div class="chips" id="hsChips"></div>
+    <h3>Horizontal order</h3><div class="chips" id="hoChips"></div>
+    <h3>NAD 83 adjustment</h3><div class="chips" id="adjChips"></div>
+    <h3>Vertical order and class</h3><div class="chips" id="vqChips"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+     <label for="fAcc" style="font-size:13px">Horizontal network accuracy at most</label>
+     <input type="number" id="fAcc" min="0" step="0.1" placeholder="any"><span style="font-size:13px">cm (95%)</span>
+    </div>
     <h3>Mark type</h3><div class="chips" id="typeChips"></div>
     <h3>Condition at last recovery</h3><div class="chips" id="condChips"></div>
     <h3>Vertical stability</h3><div class="chips" id="stabChips"></div>
     <h3>Other</h3>
     <div class="chips">
+     <label class="chip"><input type="checkbox" id="f2011"> NAD 83(2011) positions only</label>
      <label class="chip"><input type="checkbox" id="fRtk"> Inside 22.5 km of an RTK base</label>
      <label class="chip"><input type="checkbox" id="fSat"> GNSS-suitable sky view</label>
      <label class="chip"><input type="checkbox" id="fEll"> Has ellipsoid height</label>
@@ -170,6 +188,7 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
      <input type="number" id="fYear" min="1800" max="2100" placeholder="any">
      <button class="sbtn" id="resetF" type="button">Reset filters</button>
      <button class="sbtn" id="csvBtn" type="button">Download CSV</button>
+     <button class="sbtn" id="tbBtn" type="button">Trimble P,N,E,Elev,Code file</button>
     </div>
    </div>
   </details>
@@ -213,6 +232,18 @@ dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .acts a,.acts button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:13px;color:inherit;text-decoration:none}
 .acts a.pri{background:var(--co);color:#fff;border-color:var(--co)}
+.stake{margin-top:12px;border:2px solid var(--co);border-radius:10px;padding:12px}
+.stake h3{margin:0 0 8px!important;color:var(--ink)!important;font-size:15px!important}
+.stake .seg{margin-bottom:8px}
+.srow{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow:last-of-type{border-bottom:0}
+.srow span{color:var(--mute);font-size:13px}
+.srow b{font:600 17px/1.2 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.srow button,.stake .all{min-height:44px;min-width:72px;border:1px solid var(--co);background:var(--bg);color:light-dark(var(--co),#8fa8ff);border-radius:8px;font-weight:700;font-size:14px}
+.srow button.done,.stake .all.done{background:var(--co);color:#fff}
+.stake .all{width:100%;margin-top:8px}
+.swarn{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:13px;background:light-dark(#fff8c5,#3a3210)}
+.swarn.bad{background:light-dark(#ffebe9,#3a1418);color:light-dark(#82071e,#ffb3ad)}
 .rtkbox{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--zone);border-left:6px solid var(--c)}
 pre.ds{font:12px/1.35 "JetBrains Mono",monospace;white-space:pre;overflow:auto;background:var(--zone);padding:10px;border-radius:8px;max-height:60vh}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:520px;width:calc(100% - 24px)}
@@ -42837,8 +42868,18 @@ const STAB={A:'A · Most reliable',B:'B · Probably holds',C:'C · May hold',D:'
 const BAD=c=>c==='Not found'||c==='Destroyed';
 
 let marks=[],classBy=store.get('classBy','H'),selPid=null,ctrCenter=null;
-const DEF={cls:[1,2,3,4],type:null,cond:['Good / monumented','Poor / disturbed','Unknown','Other'],stab:null,rtk:false,sat:false,ell:false,ortho:false,htmod:false,year:''};
-const F=Object.assign({},DEF,store.get('filters',{}));
+// *Ex lists hold the values that are switched OFF, so values first seen in a new area show by default
+const DEF={hEx:[],vEx:[],hsEx:[],hoEx:[],adjEx:[],vqEx:[],acc:'',only2011:false,type:null,cond:['Good / monumented','Poor / disturbed','Unknown','Other'],stab:null,rtk:false,sat:false,ell:false,ortho:false,htmod:false,year:'',preset:'all'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const F=Object.assign(clone(DEF),store.get('filters',{}));delete F.cls;
+const PRESETS=[
+ ['all','All marks',{},'H'],
+ ['h1','Geodetic H1',{hEx:[2,3,4]},'H'],
+ ['lev','Leveled benchmarks',{vEx:[3,4]},'V'],
+ ['primary','Primary control (H1 or V1)',{primary:true},'B'],
+ ['gnss','GNSS check-in',{hEx:[2,3,4],sat:true,stab:['A','B'],cond:['Good / monumented']},'H'],
+ ['stake','Stakeout-ready',{hEx:[2,3,4],only2011:true,cond:['Good / monumented']},'H']];
+DEF.primary=false;if(F.primary==null)F.primary=false;
 const cls=(m,by=classBy)=>by==='H'?m._h:by==='V'?m._v:Math.min(m._h,m._v);
 
 async function getJSON(url){
@@ -42856,6 +42897,10 @@ function prep(arr){
  return(Array.isArray(arr)?arr:[]).filter(m=>!blank(m.lat)&&!blank(m.lon)).map(m=>{
   m._lat=+m.lat;m._lon=+m.lon;m._h=hClass(m);m._v=vClass(m);m._t=mType(m);m._c=condGroup(m);m._s=stabKey(m);
   const y=val(m.lastRecovered).slice(0,4);m._y=/^\d{4}$/.test(y)?+y:null;
+  m._hs=val(m.posSource).toUpperCase()||'None';m._ho=val(m.posOrder).toUpperCase()||'None';
+  m._adj=(val(m.posDatum).match(/\(([^)]+)\)/)||[])[1]||'Unstated';
+  m._vq=blank(m.vertOrder)&&blank(m.vertClass)?'None':`Order ${val(m.vertOrder)||'?'}${blank(m.vertClass)?'':' · Class '+val(m.vertClass)}`;
+  const ac=parseFloat(String(m.netAccHz??'').replace(/[^\d.]/g,''));m._acc=isFinite(ac)?ac:null;
   m._bk=nearestBaseKm(m._lat,m._lon);return m});
 }
 function cstat(t,k=''){$('cstat').textContent=t;$('cstat').className='cstat '+k}
@@ -42904,7 +42949,11 @@ function load(arr){
  buildChips();render();best();
 }
 function pass(m){
- if(!F.cls.includes(cls(m)))return false;
+ if(F.hEx.includes(m._h)||F.vEx.includes(m._v))return false;
+ if(F.primary&&m._h!==1&&m._v!==1)return false;
+ if(F.hsEx.includes(m._hs)||F.hoEx.includes(m._ho)||F.adjEx.includes(m._adj)||F.vqEx.includes(m._vq))return false;
+ if(F.only2011&&!/2011/.test(m._adj))return false;
+ if(F.acc!==''&&F.acc!=null&&(m._acc==null||m._acc>+F.acc))return false;
  if(F.type&&!F.type.includes(m._t))return false;
  if(F.cond&&!F.cond.includes(m._c))return false;
  if(F.stab&&!F.stab.includes(m._s))return false;
@@ -42920,13 +42969,25 @@ const saveF=()=>store.set('filters',F);
 function cnt(fn){const c={};marks.forEach(m=>{const k=fn(m);c[k]=(c[k]||0)+1});return c}
 function chipSet(el,items,sel,key,color){
  el.innerHTML=items.map(([v,l,n])=>`<label class="chip"><input type="checkbox" value="${esc(v)}" ${(!sel||sel.includes(v))?'checked':''}>${color?`<span class="mdot" style="background:${color(v)}"></span>`:''}${esc(l)} <span class="mono" style="color:var(--mute)">${n}</span></label>`).join('');
- el.onchange=()=>{F[key]=[...el.querySelectorAll('input:checked')].map(i=>key==='cls'?+i.value:i.value);saveF();render()};
+ el.onchange=()=>{F[key]=[...el.querySelectorAll('input:checked')].map(i=>i.value);F.preset='';saveF();render()};
+}
+function chipEx(el,items,key,color,numeric){
+ if(!items.length){el.innerHTML='<span class="none">No marks loaded</span>';return}
+ el.innerHTML=items.map(([v,l,n])=>`<label class="chip"><input type="checkbox" value="${esc(v)}" ${F[key].includes(numeric?+v:v)?'':'checked'}>${color?`<span class="mdot" style="background:${color(v)}"></span>`:''}${esc(l)} <span class="mono" style="color:var(--mute)">${n||0}</span></label>`).join('');
+ el.onchange=()=>{const off=[...el.querySelectorAll('input:not(:checked)')].map(i=>numeric?+i.value:i.value);
+  // keep switched-off values that aren't in this area, so a filter survives moving to a new site
+  const here=new Set(items.map(([v])=>numeric?+v:v));F[key]=[...F[key].filter(v=>!here.has(v)),...off];F.preset='';saveF();render()};
 }
 function buildChips(){
- const cc=cnt(m=>cls(m));
- $('clsTitle').textContent=CLASSES[classBy].title;
- chipSet($('clsChips'),CLASSES[classBy].k.map(([n,l])=>[n,l,cc[n]||0]),F.cls,'cls',v=>HEX[v]);
+ const hc=cnt(m=>m._h),vc=cnt(m=>m._v);
+ chipEx($('hChips'),CLASSES.H.k.map(([n,l])=>[n,l,hc[n]]),'hEx',v=>HEX[v],true);
+ chipEx($('vChips'),CLASSES.V.k.map(([n,l])=>[n,l,vc[n]]),'vEx',v=>HEX[v],true);
  const grp=(fn,order)=>{const c=cnt(fn);return[...new Set([...order.filter(k=>c[k]),...Object.keys(c)])].map(k=>[k,k,c[k]])};
+ const HS={ADJUSTED:'Adjusted',HD_HELD1:'Hand-held GPS (HD_HELD1)',HD_HELD2:'Hand-held GPS (HD_HELD2)',SCALED:'Scaled from map',None:'None published'};
+ chipEx($('hsChips'),grp(m=>m._hs,['ADJUSTED','HD_HELD1','HD_HELD2','SCALED','None']).map(([k,,n])=>[k,HS[k]||k,n]),'hsEx');
+ chipEx($('hoChips'),grp(m=>m._ho,['AA','A','B','1','2','3','None']).map(([k,,n])=>[k,k==='None'?'No order':'Order '+k,n]),'hoEx');
+ chipEx($('adjChips'),grp(m=>m._adj,['2011','2007','1996','1992','1986','Unstated']).sort((a,b)=>(b[0]==='Unstated'?-1:0)-(a[0]==='Unstated'?-1:0)||String(b[0]).localeCompare(String(a[0]))).map(([k,,n])=>[k,k==='Unstated'?'Not stated':'NAD 83('+k+')',n]),'adjEx');
+ chipEx($('vqChips'),grp(m=>m._vq,[]).sort((a,b)=>a[0]==='None'?1:b[0]==='None'?-1:a[0].localeCompare(b[0])).map(([k,,n])=>[k,k==='None'?'No vertical order':k,n]),'vqEx');
  chipSet($('typeChips'),grp(m=>m._t,['Disk / monument','Rod mark','Landmark object','Other','Unknown']),F.type,'type');
  chipSet($('condChips'),grp(m=>m._c,['Good / monumented','Poor / disturbed','Not found','Destroyed','Other','Unknown']),F.cond,'cond');
  chipSet($('stabChips'),grp(m=>m._s,['A','B','C','D','—']).map(([k,,n])=>[k,STAB[k]||k,n]),F.stab,'stab');
@@ -42944,6 +43005,11 @@ function render(){
  const shown=marks.filter(pass);
  $('ctN').textContent=shown.length;
  $('fcount').textContent=marks.length?`${shown.length}/${marks.length}`:'';
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===F.preset));
+ const on=Object.keys(DEF).filter(k=>k!=='preset'&&JSON.stringify(F[k])!==JSON.stringify(DEF[k])).length;
+ const pl=(PRESETS.find(x=>x[0]===F.preset)||[])[1];
+ $('factive').innerHTML=on?`<span>${pl&&F.preset!=='all'?esc(pl)+' preset':on+' filter'+(on>1?'s':'')+' on'}${marks.length?` · showing ${shown.length} of ${marks.length}`:''}</span><button type="button" id="clearF">Clear</button>`:'';
+ if(on)$('clearF').onclick=()=>applyPreset('all');
  markLayer.clearLayers();
  for(const m of shown){
   const bad=BAD(m._c);
@@ -42977,12 +43043,19 @@ function best(){
 }
 document.querySelectorAll('#classBy button').forEach(b=>{
  b.setAttribute('aria-selected',b.dataset.c===classBy);
- b.onclick=()=>{classBy=b.dataset.c;store.set('classBy',classBy);document.querySelectorAll('#classBy button').forEach(x=>x.setAttribute('aria-selected',x===b));buildChips();render()};
+ b.onclick=()=>{setClassBy(b.dataset.c);F.preset=F.preset;render()};
 });
-const CHK={fRtk:'rtk',fSat:'sat',fEll:'ell',fOrtho:'ortho',fHtMod:'htmod'};
-for(const[id,k]of Object.entries(CHK)){$(id).checked=!!F[k];$(id).onchange=()=>{F[k]=$(id).checked;saveF();render()}}
-$('fYear').value=F.year||'';$('fYear').oninput=()=>{F.year=$('fYear').value;saveF();render()};
-$('resetF').onclick=()=>{Object.assign(F,JSON.parse(JSON.stringify(DEF)));for(const id in CHK)$(id).checked=false;$('fYear').value='';saveF();buildChips();render()};
+const CHK={f2011:'only2011',fRtk:'rtk',fSat:'sat',fEll:'ell',fOrtho:'ortho',fHtMod:'htmod'};
+function syncInputs(){for(const id in CHK)$(id).checked=!!F[CHK[id]];$('fYear').value=F.year||'';$('fAcc').value=F.acc??''}
+for(const[id,k]of Object.entries(CHK))$(id).onchange=()=>{F[k]=$(id).checked;F.preset='';saveF();render()};
+$('fYear').oninput=()=>{F.year=$('fYear').value;F.preset='';saveF();render()};
+$('fAcc').oninput=()=>{F.acc=$('fAcc').value;F.preset='';saveF();render()};
+function setClassBy(c){classBy=c;store.set('classBy',c);document.querySelectorAll('#classBy button').forEach(x=>x.setAttribute('aria-selected',x.dataset.c===c))}
+function applyPreset(k){const p=PRESETS.find(x=>x[0]===k);Object.assign(F,clone(DEF),clone(p[2]),{preset:k});setClassBy(p[3]);syncInputs();saveF();buildChips();render()}
+$('presets').innerHTML=PRESETS.map(([k,l])=>`<button type="button" data-p="${k}">${esc(l)}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.p)};
+$('resetF').onclick=()=>applyPreset('all');
+syncInputs();
 
 /* ================= datasheet panel ================= */
 const sheet=$('sheet');
@@ -42996,10 +43069,11 @@ function openSheet(m){
  <div class="pid">${esc(m.pid)}</div><h2>${esc(m.name)}</h2>
  <div class="note" style="margin:2px 0 0">${esc(m.stCounty)}${blank(m.quad)?'':' · '+esc(m.quad)+' quad'}</div>
  <div class="badges"><span class="badge" style="background:${HEX[m._h]}">${esc(CLASSES.H.k[m._h-1][1])}</span><span class="badge" style="background:${HEX[m._v]}">${esc(CLASSES.V.k[m._v-1][1])}</span>${BAD(m._c)?`<span class="badge" style="background:#c0182b">${esc(m._c)}</span>`:''}</div>
- <div class="acts"><a class="pri" href="${DS_URL(m.pid)}" target="_blank" rel="noopener">Official datasheet ↗</a><a href="https://www.google.com/maps/dir/?api=1&destination=${m._lat},${m._lon}" target="_blank" rel="noopener">Navigate ↗</a><button id="copyC">Copy P,lat,lon,elev,desc</button><button id="loadDs">Show datasheet text</button><button id="siteHere">Check RTK here</button></div>
+ <div class="acts"><a class="pri" href="${DS_URL(m.pid)}" target="_blank" rel="noopener">Official datasheet ↗</a><a href="https://www.google.com/maps/dir/?api=1&destination=${m._lat},${m._lon}" target="_blank" rel="noopener">Navigate ↗</a><button id="copyC">Copy lat/lon</button><button id="loadDs">Show datasheet text</button><button id="siteHere">Check RTK here</button></div>
  </div>
  <div class="sbody">
  ${m._d!=null&&ctrCenter?`<p style="margin:12px 0 0"><b>${fmtMi(m._d)} ${card8(m._b)}</b> <span style="color:var(--mute)">(${m._b.toFixed(0)}°) from ${esc(ctrCenter.label)}</span></p>`:''}
+ <div class="stake" id="stake"></div>
  <div class="rtkbox" style="--c:${L1.c}"><b>RTK at this mark: ${L1.k}</b><br><span class="note" style="margin:0">${m._bk.toFixed(1)} km to nearest base · expected ${f3(ft(Hmm(m._bk)))} ft H / ${f3(ft(Vmm(m._bk)))} ft V RMS. A check shot here should agree within about twice those values.</span></div>
  <h3>Horizontal</h3><dl>
   ${row('Latitude',val(m.lat)+(blank(m.latDms)?'':'  ('+val(m.latDms)+')'),1)}
@@ -43029,7 +43103,8 @@ function openSheet(m){
  sheet.classList.add('open');
  $('closeS').onclick=closeSheet;
  $('siteHere').onclick=()=>{closeSheet();runSite(m._lat,m._lon,'PID '+m.pid+' · '+val(m.name));tab('site')};
- $('copyC').onclick=async()=>{const t=`${m.pid},${val(m.lat)},${val(m.lon)},${val(m.orthoHt)},${val(m.name)}`;try{await navigator.clipboard.writeText(t);$('copyC').textContent='Copied'}catch{$('copyC').textContent=t}};
+ $('copyC').onclick=()=>copy(`${val(m.lat)}, ${val(m.lon)}`,$('copyC'));
+ stake(m);
  $('loadDs').onclick=async()=>{
   const box=$('dsBox');box.innerHTML='<h3>Datasheet</h3><p class="note">Loading…</p>';
   const html=await getText(DS_URL(m.pid));
@@ -43038,6 +43113,51 @@ function openSheet(m){
   const pre=[...doc.querySelectorAll('pre')].map(p=>p.textContent).join('\n').trim();
   box.innerHTML='<h3>Datasheet</h3>';const p=document.createElement('pre');p.className='ds';p.textContent=pre||'(No datasheet text found.)';box.appendChild(p);
  };
+}
+/* ---------- stakeout copy (State Plane + elevation, unit-converted) ---------- */
+const UNITS={sft:{k:3937/1200,l:'US survey ft',a:'sft'},ift:{k:1/0.3048,l:'Intl ft',a:'ift'},m:{k:1,l:'Meters',a:'m'}};
+let unit=store.get('unit','sft');if(!UNITS[unit])unit='sft';
+const num=v=>{const n=parseFloat(String(v??'').replace(/[,\s]/g,''));return isFinite(n)?n:null};
+const cv=(v,u=unit)=>{const n=num(v);return n==null?'':(n*UNITS[u].k).toFixed(3)};
+async function copy(text,btn){
+ let ok=false;
+ try{await navigator.clipboard.writeText(text);ok=true}catch{
+  const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();
+  try{ok=document.execCommand('copy')}catch{}t.remove()}
+ if(btn){const o=btn.dataset.l||btn.textContent;btn.dataset.l=o;btn.textContent=ok?'Copied':'Copy failed';btn.classList.toggle('done',ok);setTimeout(()=>{btn.textContent=o;btn.classList.remove('done')},1600)}
+ return ok;
+}
+const csvQ=v=>{v=val(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+// codes: commas and quotes removed, since a controller's CSV import may not honor quoting
+const tcode=m=>val(m.name).replace(/[",]+/g,' ').replace(/\s+/g,' ').trim();
+const pnezd=(m,u=unit)=>[m.pid,cv(m.spcNorthing,u),cv(m.spcEasting,u),cv(m.orthoHt,u),tcode(m)].join(',');
+function stakeWarn(m){
+ const w=[],src=val(m.posSource).toUpperCase(),tag=val(m.posDatum);
+ if(m._h>=3) w.push(['bad',`Position is ${src||'unpublished'} (hand-held GPS or scaled from a map), good only to several meters. Use it to find the mark, not to stake from.`]);
+ else if(!/2011/.test(tag)) w.push(['',`Published on ${tag||'an unstated NAD 83 adjustment'}, not NAD 83(2011). If your Trimble job is NAD 83(2011), expect these to differ from your grid, commonly by a few centimeters. Check in before relying on it.`]);
+ if(m._v===3) w.push(['',`Elevation is ${val(m.vertSource)||'derived'} (not leveled). Treat it as approximate.`]);
+ if(!blank(m.orthoHt)&&!/88/.test(val(m.vertDatum))) w.push(['',`Elevation is on ${val(m.vertDatum)||'an unstated datum'}, not NAVD 88.`]);
+ if(BAD(m._c)) w.push(['bad',`Last recovery: ${val(m.condition)}.`]);
+ return w;
+}
+function stake(m){
+ const el=$('stake');if(!el)return;
+ const hasSpc=num(m.spcNorthing)!=null&&num(m.spcEasting)!=null,hasZ=num(m.orthoHt)!=null,U=UNITS[unit];
+ const r=(id,label,v)=>`<div class="srow"><span>${label}</span><b>${v?esc(v):'—'}</b>${v?`<button data-c="${esc(v)}" id="${id}">Copy</button>`:'<span></span>'}</div>`;
+ el.innerHTML=`<h3>Stake out in Trimble Access</h3>
+ <div class="seg" role="tablist" id="unitSeg">${Object.entries(UNITS).map(([k,x])=>`<button role="tab" data-u="${k}" aria-selected="${k===unit}">${x.l}</button>`).join('')}</div>
+ <p class="note" style="margin:0 0 4px">State Plane ${esc(val(m.spcZone)||'zone not published')} · ${esc(val(m.posDatum)||'NAD 83')} · elevation ${esc(val(m.vertDatum)||'—')} · ${U.l}</p>
+ ${r('cpP','Point name',m.pid)}
+ ${r('cpN','Northing',hasSpc?cv(m.spcNorthing):'')}
+ ${r('cpE','Easting',hasSpc?cv(m.spcEasting):'')}
+ ${r('cpZ','Elevation',hasZ?cv(m.orthoHt):'')}
+ ${r('cpD','Code',tcode(m))}
+ ${hasSpc?`<button class="all" id="cpAll">Copy whole point: P,N,E,Elev,Code</button>`:`<p class="swarn bad">NGS publishes no State Plane values for this mark.</p>`}
+ ${stakeWarn(m).map(([k,t])=>`<p class="swarn ${k}">${esc(t)}</p>`).join('')}
+ <p class="note">Key in each value under Key in › Points, or paste the whole-point line into a .csv file and import it into the job. Values are NGS's published meters converted at ${unit==='sft'?'3937/1200':unit==='ift'?'1/0.3048':'1:1'}. Your job's coordinate system must be this zone with units set to ${U.l}.</p>`;
+ el.querySelectorAll('.srow button').forEach(b=>b.onclick=()=>copy(b.dataset.c,b));
+ if(hasSpc)$('cpAll').onclick=()=>copy(pnezd(m),$('cpAll'));
+ el.querySelectorAll('#unitSeg button').forEach(b=>b.onclick=()=>{unit=b.dataset.u;store.set('unit',unit);stake(m)});
 }
 function closeSheet(){sheet.classList.remove('open');selPid=null;render()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
@@ -43050,6 +43170,17 @@ $('csvBtn').onclick=()=>{
  const q=v=>{v=val(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const csv=['hClass,vClass,distance_mi,base_km,rtk_h_rms_ft,'+cols.join(','),...shown.map(m=>[m._h,m._v,m._d!=null?(m._d/1.609344).toFixed(3):'',m._bk.toFixed(1),f3(ft(Hmm(m._bk))),...cols.map(c=>q(m[c]))].join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`ngs_marks_${new Date().toLocaleDateString('en-CA')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('tbBtn').onclick=()=>{
+ const shown=marks.filter(pass),ok=shown.filter(m=>num(m.spcNorthing)!=null&&num(m.spcEasting)!=null);
+ if(!ok.length){cstat('No filtered marks have State Plane values to export.','warn');return}
+ const zones=[...new Set(ok.map(m=>val(m.spcZone)))],U=UNITS[unit];
+ // no header row: Trimble Access imports it as a point otherwise
+ const txt=ok.map(m=>pnezd(m)).join('\r\n')+'\r\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));
+ a.download=`ngs_${zones.join('-').replace(/[^A-Za-z0-9-]+/g,'')}_${U.a}_PNEZD_${new Date().toLocaleDateString('en-CA')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ const skipped=shown.length-ok.length;
+ cstat(`Exported ${ok.length} marks in ${U.l} (P,N,E,Elev,Code, no header)${skipped?` · ${skipped} skipped with no State Plane values`:''}${zones.length>1?` · WARNING: marks span zones ${zones.join(', ')}; import only one zone into a job`:''}. Hand-held (H3) marks are included; check classes before staking.`,zones.length>1?'warn':'');
 };
 $('setBtn').onclick=()=>{$('proxyIn').value=proxy;$('setDlg').showModal()};
 $('saveSet').onclick=()=>{proxy=$('proxyIn').value.trim();store.set('proxy',proxy);msg(proxy?'Proxy saved.':'Proxy cleared.')};
