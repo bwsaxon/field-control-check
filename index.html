@@ -152,6 +152,7 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
   <div class="cstat" id="cstat">Pick a site to load NGS marks.</div>
   <div class="presets" id="presets" role="group" aria-label="Quality presets"></div>
   <div class="factive" id="factive"></div>
+  <button class="sbtn" id="clearFilters" type="button" style="margin:6px 0">Clear Filters</button>
   <details class="flt" id="flt">
    <summary>Classify &amp; Filter <span id="fcount" class="mono" style="float:right;color:var(--mute)"></span></summary>
    <div class="fbody">
@@ -43056,6 +43057,7 @@ function applyPreset(k){const p=PRESETS.find(x=>x[0]===k);Object.assign(F,clone(
 $('presets').innerHTML=PRESETS.map(([k,l])=>`<button type="button" data-p="${k}">${esc(l)}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.p)};
 $('resetF').onclick=()=>applyPreset('all');
+$('clearFilters').onclick=()=>applyPreset('all');
 syncInputs();
 
 /* ================= datasheet panel ================= */
