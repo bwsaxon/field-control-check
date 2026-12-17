@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Live data (NGS, FCC tiles, map tiles, geocoding) always goes to the network.
-const CACHE = 'field-control-v4';
+const CACHE = 'field-control-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
