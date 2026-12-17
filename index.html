@@ -42871,9 +42871,10 @@ const BAD=c=>c==='Not found'||c==='Destroyed';
 
 let marks=[],classBy=store.get('classBy','H'),selPid=null,ctrCenter=null;
 // *Ex lists hold the values that are switched OFF, so values first seen in a new area show by default
-const DEF={hEx:[],vEx:[],hsEx:[],hoEx:[],adjEx:[],vqEx:[],acc:'',only2011:false,type:null,cond:null,stab:null,rtk:false,sat:false,ell:false,ortho:false,htmod:false,year:'',preset:'all'};
+const DEF={hEx:[],vEx:[],hsEx:[],hoEx:[],adjEx:[],vqEx:[],acc:'',only2011:true,type:null,cond:null,stab:null,rtk:false,sat:false,ell:false,ortho:false,htmod:false,year:'',preset:'all'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const F=Object.assign(clone(DEF),store.get('filters',{}));delete F.cls;
+if(store.get('filtersV',0)<2){F.only2011=true;store.set('filtersV',2);store.set('filters',F)}
 const PRESETS=[
  ['all','All marks',{},'H'],
  ['h1','Geodetic H1',{hEx:[2,3,4]},'H'],
@@ -43057,7 +43058,7 @@ function applyPreset(k){const p=PRESETS.find(x=>x[0]===k);Object.assign(F,clone(
 $('presets').innerHTML=PRESETS.map(([k,l])=>`<button type="button" data-p="${k}">${esc(l)}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.p)};
 $('resetF').onclick=()=>applyPreset('all');
-$('clearFilters').onclick=()=>{for(const k of Object.keys(F))delete F[k];Object.assign(F,clone(DEF),{preset:'all',cond:null,type:null,stab:null,primary:false});setClassBy('H');syncInputs();saveF();buildChips();render();msg('Filters cleared — showing all marks.')};
+$('clearFilters').onclick=()=>{for(const k of Object.keys(F))delete F[k];Object.assign(F,clone(DEF),{preset:'all',cond:null,type:null,stab:null,primary:false});setClassBy('H');syncInputs();saveF();buildChips();render();msg('Filters cleared — showing NAD 83(2011) marks.')};
 syncInputs();
 
 /* ================= datasheet panel ================= */
