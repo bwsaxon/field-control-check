@@ -43057,7 +43057,7 @@ function applyPreset(k){const p=PRESETS.find(x=>x[0]===k);Object.assign(F,clone(
 $('presets').innerHTML=PRESETS.map(([k,l])=>`<button type="button" data-p="${k}">${esc(l)}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.p)};
 $('resetF').onclick=()=>applyPreset('all');
-$('clearFilters').onclick=()=>applyPreset('all');
+$('clearFilters').onclick=()=>{for(const k of Object.keys(F))delete F[k];Object.assign(F,clone(DEF),{preset:'all',cond:null,type:null,stab:null,primary:false});setClassBy('H');syncInputs();saveF();buildChips();render();msg('Filters cleared — showing all marks.')};
 syncInputs();
 
 /* ================= datasheet panel ================= */
